@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Feed – MiniSocial{% endblock %}
+
+{% block content %}
+<div class="feed-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="profile-card">
+      <div class="avatar">{{ user.username[0].upper() }}</div>
+      <div class="profile-info">
+        <strong>@{{ user.username }}</strong>
+        <span>Joined {{ user.joined[:10] }}</span>
+      </div>
+    </div>
+
+    <div class="stats-card">
+      <div class="stat">
+        <span class="stat-num">{{ posts | selectattr('username', 'equalto', user.username) | list | length }}</span>
+        <span class="stat-label">Your Posts</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">{{ posts | length }}</span>
+        <span class="stat-label">Total Posts</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main feed ── -->
+  <section class="feed-main">
+
+    <!-- Compose box -->
+    <div class="compose-card">
+      <div class="compose-header">
+        <div class="avatar avatar-sm">{{ user.username[0].upper() }}</div>
+        <span>What's on your mind?</span>
+      </div>
+      <form action="{{ url_for('create_post') }}" method="POST">
+        <textarea
+          name="content"
+          id="postContent"
+          placeholder="Share something with the world…"
+          maxlength="280"
+          required
+        ></textarea>
+        <div class="compose-footer">
+          <span class="char-count"><span id="charCount">0</span> / 280</span>
+          <button type="submit" class="btn btn-primary">Post</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Posts feed -->
+    <div class="posts-list">
+      {% if posts %}
+        {% for post in posts %}
+        <article class="post-card" id="post-{{ post.id }}">
+          <div class="post-meta">
+            <div class="post-author">
+              <div class="avatar avatar-sm">{{ post.username[0].upper() }}</div>
+              <div>
+                <strong>@{{ post.username }}</strong>
+                <time>{{ post.created_at[:16] }}</time>
+              </div>
+            </div>
+
+            {% if post.username == user.username %}
+            <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST"
+                  onsubmit="return confirm('Delete this post?')">
+              <button type="submit" class="btn-delete" title="Delete post">✕</button>
+            </form>
+            {% endif %}
+          </div>
+
+          <p class="post-content">{{ post.content }}</p>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">✦</div>
+          <p>No posts yet. Be the first to share something!</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </section>
+</div>
+{% endblock %}
